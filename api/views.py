@@ -1,6 +1,27 @@
-from django.shortcuts import render
-from django.http import HttpResponse  # Correct import
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .models import Category
+from .serializers import CategorySerializer
 
 # Create your views here.
+
+@api_view(['GET'])
 def index(request):
-    return HttpResponse("Hello, world. You're at the api index.")
+    return Response({"message" : "Hi there! Welcome to API"})
+
+@api_view(["GET", "POST"])
+def manageCategory(request):
+    if request.method == "GET":
+        category = Category.objects.all()
+        serializer = CategorySerializer(category, many=True)
+        return Response(serializer.data)
+    
+    elif request.method == "POST":
+        serializer = CategorySerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors)
+
+
+    
